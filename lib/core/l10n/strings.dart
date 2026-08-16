@@ -41,6 +41,7 @@ class AppStrings {
   String get signup => isPashto ? 'رجسټر شئ' : 'رجسٹر کریں';
   String get email => isPashto ? 'بریښنالیک' : 'ای میل';
   String get password => isPashto ? 'پټنوم' : 'پاس ورڈ';
+  String get name => isPashto ? 'نوم' : 'نام';
   String get scholarsCredit => isPashto 
       ? 'د اهل سنت والجماعت (حنفي) علماوو معتبر تفاسیر او شروح' 
       : 'اہل سنت والجماعت (حنفی) علماء کرام کے مستند تفاسیر و شروح';

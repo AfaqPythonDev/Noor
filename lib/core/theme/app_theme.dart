@@ -15,7 +15,7 @@ class AppTheme {
       onSecondary: Colors.black,
       onSurface: AppColors.textPrimaryLight,
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.surfaceLight,
       elevation: 2,
       shadowColor: Colors.black.withOpacity(0.06),
@@ -59,7 +59,7 @@ class AppTheme {
       onSecondary: Colors.black,
       onSurface: AppColors.textPrimaryDark,
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.surfaceDark,
       elevation: 1,
       shadowColor: Colors.black.withOpacity(0.3),
