@@ -35,6 +35,11 @@ class DatabaseService {
       }
     }
 
-    return await openDatabase(dbPath, readOnly: true);
+    try {
+      return await openDatabase(dbPath, readOnly: true);
+    } catch (e) {
+      return await openDatabase(dbPath);
+    }
   }
 }
+

@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.noor.quranhadith">
     
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -8,6 +9,13 @@
         android:label="Noor"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        
+        <!-- Prevent native startup crash from auto Firebase init when using offline/fallback mode -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider"
+            android:tools:node="remove" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -30,3 +38,4 @@
             android:value="2" />
     </application>
 </manifest>
+
