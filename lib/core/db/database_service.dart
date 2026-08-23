@@ -11,7 +11,7 @@ class DatabaseService {
   DatabaseService._internal();
 
   Future<Database> get database async {
-    if (_database != null) return _database!;
+    if (_database != null && _database!.isOpen) return _database!;
     _database = await _initDatabase();
     return _database!;
   }
@@ -20,25 +20,71 @@ class DatabaseService {
     final docsDir = await getApplicationDocumentsDirectory();
     final dbPath = join(docsDir.path, 'noor.db');
 
-    final exists = await File(dbPath).exists();
+    final dbFile = File(dbPath);
+    bool exists = await dbFile.exists();
 
-    if (!exists) {
-      // Copy pre-built SQLite DB from assets
+    if (exists) {
       try {
-        await Directory(dirname(dbPath)).create(recursive: true);
         ByteData data = await rootBundle.load('assets/db/noor.db');
-        List<int> bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-        await File(dbPath).writeAsBytes(bytes, flush: true);
+        int assetSize = data.lengthInBytes;
+        int diskSize = await dbFile.length();
+        if (assetSize != diskSize) {
+          exists = false; // Force re-copy asset if byte size changed
+        }
       } catch (e) {
-        // Fallback for desktop/testing if asset bundle isn't loaded
-        print('Error copying DB asset: $e');
+        // Ignore asset load error if running in isolated unit test
       }
     }
 
+    if (!exists) {
+      await _copyAssetDb(dbPath);
+    }
+
+    Database db;
     try {
-      return await openDatabase(dbPath, readOnly: true);
+      db = await openDatabase(dbPath, readOnly: true);
     } catch (e) {
-      return await openDatabase(dbPath);
+      db = await openDatabase(dbPath);
+    }
+
+    // Verify required tables and content exist
+    bool valid = await _verifyDatabaseIntegrity(db);
+    if (!valid) {
+      await db.close();
+      await _copyAssetDb(dbPath);
+      try {
+        db = await openDatabase(dbPath, readOnly: true);
+      } catch (e) {
+        db = await openDatabase(dbPath);
+      }
+    }
+
+    return db;
+  }
+
+  Future<void> _copyAssetDb(String dbPath) async {
+    try {
+      await Directory(dirname(dbPath)).create(recursive: true);
+      ByteData data = await rootBundle.load('assets/db/noor.db');
+      List<int> bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      await File(dbPath).writeAsBytes(bytes, flush: true);
+    } catch (e) {
+      print('Error copying DB asset: $e');
+    }
+  }
+
+  Future<bool> _verifyDatabaseIntegrity(Database db) async {
+    try {
+      final tafseerCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM tafseer"));
+      final hadithTransCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM hadith_translations"));
+      final sharhCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM sharh"));
+
+      if ((tafseerCount ?? 0) == 0 || (hadithTransCount ?? 0) == 0 || (sharhCount ?? 0) == 0) {
+        return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }

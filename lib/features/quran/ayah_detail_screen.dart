@@ -56,6 +56,10 @@ class _AyahDetailScreenState extends ConsumerState<AyahDetailScreen> {
     );
     final books = await _quranRepo.getTafseerBooks();
 
+    if (books.isNotEmpty && !books.any((b) => b.id == _selectedBookId)) {
+      _selectedBookId = books.first.id;
+    }
+
     Ayah? currentAyah;
     for (var a in ayahs) {
       if (a.ayahNo == _currentAyahNo) {
@@ -136,7 +140,9 @@ class _AyahDetailScreenState extends ConsumerState<AyahDetailScreen> {
 
     final selectedBook = _tafseerBooks.firstWhere(
       (b) => b.id == _selectedBookId,
-      orElse: () => TafseerBook(id: 1, key: 'maariful_quran', nameUr: 'معارف القرآن', namePs: 'معارف القرآن', author: 'مفتی محمد شفیعؒ', lang: 'ur'),
+      orElse: () => _tafseerBooks.isNotEmpty
+          ? _tafseerBooks.first
+          : TafseerBook(id: 1, key: 'maariful_quran', nameUr: 'معارف القرآن', namePs: 'معارف القرآن', author: 'مفتی محمد شفیعؒ', lang: 'ur'),
     );
 
     return Scaffold(

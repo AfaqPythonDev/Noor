@@ -52,10 +52,12 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
     setState(() => _isLoading = true);
     final settings = ref.read(settingsProvider);
     final sharhBooks = await _hadithRepo.getSharhBooksForHadith(widget.bookId);
-    
-    if (sharhBooks.isNotEmpty && !_sharhBooks.any((b) => b.id == _selectedSharhBookId)) {
+
+    if (sharhBooks.isNotEmpty && !sharhBooks.any((b) => b.id == _selectedSharhBookId)) {
       _selectedSharhBookId = sharhBooks.first.id;
     }
+
+    final freshItem = await _hadithRepo.getHadithByNumber(widget.bookId, _currentItem.hadithNo, settings.language);
 
     final data = await _hadithRepo.getHadithSharh(
       _currentItem.id,
@@ -65,6 +67,9 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
 
     if (mounted) {
       setState(() {
+        if (freshItem != null) {
+          _currentItem = freshItem;
+        }
         _sharhBooks = sharhBooks;
         _sharhText = data['text'] as String;
         _isPashtoFallback = data['isPashtoFallback'] as bool;
@@ -125,7 +130,9 @@ class _HadithDetailScreenState extends ConsumerState<HadithDetailScreen> {
 
     final selectedSharh = _sharhBooks.firstWhere(
       (b) => b.id == _selectedSharhBookId,
-      orElse: () => SharhBook(id: 1, key: 'tashreeh_fawaid', nameUr: 'فوائد و تشریح', namePs: 'فوائد او تشریح', author: 'مجموعہ علمائے حدیث', hadithBookId: 0),
+      orElse: () => _sharhBooks.isNotEmpty
+          ? _sharhBooks.first
+          : SharhBook(id: 1, key: 'tashreeh_fawaid', nameUr: 'فوائد و تشریح', namePs: 'فوائد او تشریح', author: 'مجموعہ علمائے حدیث', hadithBookId: 0),
     );
 
     return Scaffold(

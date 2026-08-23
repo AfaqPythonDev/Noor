@@ -48,17 +48,23 @@ class _HadithBooksScreenState extends ConsumerState<HadithBooksScreen> {
       final bookId = result['bookId'] as int;
       final chapterId = result['chapterId'] as int;
       final item = result['hadithItem'] as HadithItem;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => HadithDetailScreen(
-            bookId: bookId,
-            chapterId: chapterId,
-            initialItem: item,
-            chapterHadiths: [item],
+
+      final settings = ref.read(settingsProvider);
+      final chapterHadiths = await _hadithRepo.getHadithsForChapter(bookId, chapterId, settings.language);
+
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HadithDetailScreen(
+              bookId: bookId,
+              chapterId: chapterId,
+              initialItem: item,
+              chapterHadiths: chapterHadiths.isNotEmpty ? chapterHadiths : [item],
+            ),
           ),
-        ),
-      );
+        );
+      }
     }
   }
 
