@@ -65,9 +65,10 @@ class DatabaseService {
   Future<void> _copyAssetDb(String dbPath) async {
     try {
       await Directory(dirname(dbPath)).create(recursive: true);
-      ByteData data = await rootBundle.load('assets/db/noor.db');
-      List<int> bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      await File(dbPath).writeAsBytes(bytes, flush: true);
+      ByteData data = await rootBundle.load('assets/db/noor.db.gz');
+      List<int> compressedBytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      List<int> decompressedBytes = gzip.decode(compressedBytes);
+      await File(dbPath).writeAsBytes(decompressedBytes, flush: true);
     } catch (e) {
       print('Error copying DB asset: $e');
     }
@@ -78,6 +79,14 @@ class DatabaseService {
       final tafseerCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM tafseer"));
       final hadithTransCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM hadith_translations"));
       final sharhCount = Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM sharh"));
+
+      final sampleHadith = await db.rawQuery("SELECT text_ar FROM hadiths LIMIT 1");
+      if (sampleHadith.isNotEmpty) {
+        String text = sampleHadith.first['text_ar'] as String;
+        if (text.contains('الحديث رقم') || text.contains('آية 1 من سورة')) {
+          return false; // Old placeholder DB found on disk -> force copy new DB asset
+        }
+      }
 
       if ((tafseerCount ?? 0) == 0 || (hadithTransCount ?? 0) == 0 || (sharhCount ?? 0) == 0) {
         return false;

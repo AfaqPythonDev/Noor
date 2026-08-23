@@ -61,6 +61,13 @@ def verify_database():
     if hadith_count == 0:
         has_errors = True
 
+    # Check non-placeholder text
+    cursor.execute("SELECT COUNT(*) FROM hadiths WHERE text_ar LIKE '%الحديث رقم%'")
+    ph_hadiths = cursor.fetchone()[0]
+    report.append(f"Placeholder Hadiths count: {ph_hadiths} (Expected: 0)")
+    if ph_hadiths > 0:
+        has_errors = True
+
     # Check Indexes
     cursor.execute("SELECT name FROM sqlite_master WHERE type='index'")
     indexes = [row[0] for row in cursor.fetchall()]

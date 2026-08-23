@@ -40,5 +40,5 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/db/noor.db
+    - assets/db/noor.db.gz
     - assets/icon/

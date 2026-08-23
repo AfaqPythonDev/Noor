@@ -138,17 +138,18 @@ class QuranRepository {
       SELECT 
         COALESCE(
           (SELECT text FROM tafseer WHERE ayah_id = ? AND book_id = ?),
+          (SELECT text FROM tafseer WHERE ayah_id = ? LIMIT 1),
           'تفسیر کا متن دستیاب نہیں ہے'
         ) AS text,
         (SELECT COUNT(*) FROM tafseer WHERE ayah_id = ? AND book_id = ?) AS text_exists
     ''';
-    final res = await db.rawQuery(query, [ayahId, bookId, ayahId, bookId]);
+    final res = await db.rawQuery(query, [ayahId, bookId, ayahId, ayahId, bookId]);
     final text = res.first['text'] as String;
     final textExists = (res.first['text_exists'] as int) > 0;
 
     return {
       'text': text,
-      'isPashtoFallback': lang == 'ps' && textExists,
+      'isPashtoFallback': lang == 'ps' && bookId != 5 && textExists,
     };
   }
 
